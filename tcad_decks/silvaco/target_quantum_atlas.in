@@ -1,0 +1,60 @@
+# ==============================================================================
+# Silvaco Atlas DeckBuild — Quantum-Confined + Interface-Trap Sim-to-Real Target
+# Physics: Bohm Quantum Potential (bqp.n) + Interface Traps (inttrap) +
+#          Lombardi Surface Mobility (cvt) + Parasitic S/D Series Resistance
+# ==============================================================================
+
+go atlas simflags="-P 4"
+
+set lg=0.018
+set tsi=0.0050
+set tox=0.0018
+set lsd=0.011
+set ltot=$lg+2*$lsd
+set ysi0=$tox
+set ysi1=$tox+$tsi
+set ytot=$tsi+2*$tox
+
+mesh space.mult=1.0
+x.mesh loc=0.0        spac=0.0012
+x.mesh loc=$lsd       spac=0.0005
+x.mesh loc=$lsd+$lg   spac=0.0005
+x.mesh loc=$ltot      spac=0.0012
+
+y.mesh loc=0.0        spac=0.0004
+y.mesh loc=$ysi0      spac=0.00012
+y.mesh loc=$ysi0+$tsi/2 spac=0.0003
+y.mesh loc=$ysi1      spac=0.00012
+y.mesh loc=$ytot      spac=0.0004
+
+region num=1 material=HfO2    y.min=0.0   y.max=$ysi0
+region num=2 material=Silicon y.min=$ysi0 y.max=$ysi1
+region num=3 material=HfO2    y.min=$ysi1 y.max=$ytot
+material material=HfO2 permittivity=22.0
+
+electrode name=gate   x.min=$lsd x.max=$lsd+$lg y.min=0.0   y.max=0.0
+electrode name=gate   x.min=$lsd x.max=$lsd+$lg y.min=$ytot y.max=$ytot
+electrode name=source x.min=0.0  x.max=0.0      y.min=$ysi0 y.max=$ysi1
+electrode name=drain  x.min=$ltot x.max=$ltot   y.min=$ysi0 y.max=$ysi1
+
+doping uniform conc=1e16 p.type region=2
+doping gauss   conc=1e20 n.type x.left=0.0 x.right=$lsd y.top=$ysi0 y.bottom=$ysi1 char=0.0021
+doping gauss   conc=1e20 n.type x.left=$lsd+$lg x.right=$ltot y.top=$ysi0 y.bottom=$ysi1 char=0.0021
+
+# Target-domain non-idealities: Workfunction + Contact R_sd + Si/HfO2 Interface Traps
+contact name=gate   workfunc=4.46
+contact name=source resist=57.5
+contact name=drain  resist=57.5
+inttrap acceptor e.level=0.25 density=1.8e12 degen=4 sign=1e-15 sigp=1e-15
+
+models bqp.n cvt fldmob srh fermi temperature=300
+method newton autonr trap maxtrap=10
+
+solve init
+solve vdrain=0.05
+solve vdrain=0.30
+solve vdrain=0.70
+log outf=target_quantum_idvgs.log
+solve vgate=0.0 vstep=0.05 vfinal=0.80 name=gate
+save outf=target_quantum_onstate.str
+quit

@@ -1,0 +1,54 @@
+{
+  "ablation_results": [
+    {
+      "method": "source_only",
+      "log_id_rmse_dec": 1.7609011008445143,
+      "vth_mae_mv": 158.43621004973886,
+      "ss_mae_mv_dec": 15.518868476141101,
+      "ion_rel_err_pct": 137.3407427548908,
+      "psi_rel_l2_pct": 14.652313998526765,
+      "carrier_rel_l2_pct": 20.528806686401367,
+      "label": "Source-Only (DD PI-FNO)"
+    },
+    {
+      "method": "finetune",
+      "log_id_rmse_dec": 0.5486128324975397,
+      "vth_mae_mv": 14.034638951457818,
+      "ss_mae_mv_dec": 18.343168384397238,
+      "ion_rel_err_pct": 10.903094002800566,
+      "psi_rel_l2_pct": 14.557143409719837,
+      "carrier_rel_l2_pct": 20.448169708251953,
+      "label": "Few-Shot Fine-Tune"
+    },
+    {
+      "method": "mmd",
+      "log_id_rmse_dec": 0.2887760594634126,
+      "vth_mae_mv": 8.268479149155183,
+      "ss_mae_mv_dec": 16.34752612848382,
+      "ion_rel_err_pct": 10.376270792804755,
+      "psi_rel_l2_pct": 14.156010307993117,
+      "carrier_rel_l2_pct": 15.841471672058105,
+      "label": "MMD + Few-Shot"
+    },
+    {
+      "method": "dann",
+      "log_id_rmse_dec": 0.43468686220577135,
+      "vth_mae_mv": 16.28942971754646,
+      "ss_mae_mv_dec": 15.500045895771603,
+      "ion_rel_err_pct": 11.06162756685681,
+      "psi_rel_l2_pct": 13.91847698547974,
+      "carrier_rel_l2_pct": 15.960624694824219,
+      "label": "DANN (Unconditional)"
+    },
+    {
+      "method": "pr_cdan",
+      "log_id_rmse_dec": 0.3067979145803802,
+      "vth_mae_mv": 6.647844673790621,
+      "ss_mae_mv_dec": 13.98862106825182,
+      "ion_rel_err_pct": 3.752403702753904,
+      "psi_rel_l2_pct": 13.323117516799869,
+      "carrier_rel_l2_pct": 15.709790229797363,
+      "label": "PR-CDAN (Ours)"
+    }
+  ]
+}

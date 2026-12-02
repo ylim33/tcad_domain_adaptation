@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pr-cdan-tcad"
+version = "0.1.0"
+description = "Physics-Residual Conditional Domain Adversarial Network (PR-CDAN) for Multi-Fidelity (DD-to-Quantum) and Sim-to-Real Semiconductor TCAD"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "torch>=2.1",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools.packages.find]
+include = ["pr_cdan_tcad*"]
