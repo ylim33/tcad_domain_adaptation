@@ -212,6 +212,7 @@ class PhysicsResidualCDAN(nn.Module):
         tsi_tgt: torch.Tensor | None = None,
         alpha: float = 1.0,
         gamma_pde: float = 1.5,
+        use_prior_weight: bool = True,
     ) -> torch.Tensor:
         f_all = torch.cat([f_src, f_tgt], dim=0)
         lid_all = torch.cat([log_id_base_src, log_id_base_tgt], dim=0)
@@ -243,10 +244,13 @@ class PhysicsResidualCDAN(nn.Module):
 
         # 3. Regime-Prior Shift Importance Reweighting + Physics-Residual Weighting
         #    Prevents negative transfer when Target WAT bias sampling is subthreshold-skewed!
-        p_src_k = g_src.mean(dim=0, keepdim=True) + 1e-4  # (1, K)
-        p_tgt_k = g_tgt.mean(dim=0, keepdim=True) + 1e-4  # (1, K)
-        tgt_iw = torch.clamp(torch.sum(g_tgt * (p_src_k / p_tgt_k), dim=-1), 0.25, 3.5)
-        prior_w = torch.cat([torch.ones(f_src.size(0), device=f_src.device), tgt_iw], dim=0)
+        if use_prior_weight:
+            p_src_k = g_src.mean(dim=0, keepdim=True) + 1e-4  # (1, K)
+            p_tgt_k = g_tgt.mean(dim=0, keepdim=True) + 1e-4  # (1, K)
+            tgt_iw = torch.clamp(torch.sum(g_tgt * (p_src_k / p_tgt_k), dim=-1), 0.25, 3.5)
+            prior_w = torch.cat([torch.ones(f_src.size(0), device=f_src.device), tgt_iw], dim=0)
+        else:
+            prior_w = torch.ones(f_all.size(0), device=f_src.device)
 
         entropy = -torch.sum(g_all * torch.log(g_all + 1e-8), dim=-1)
         w_ent = 1.0 + torch.exp(-entropy)

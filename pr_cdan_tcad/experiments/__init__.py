@@ -2,6 +2,7 @@
 
 from .da_trainer import (
     AblationMetrics,
+    DictDataset,
     SimToRealTCADModel,
     build_sample_dict,
     evaluate_model_on_sweeps,
@@ -11,6 +12,7 @@ from .da_trainer import (
 )
 
 __all__ = [
+    "DictDataset",
     "SimToRealTCADModel",
     "AblationMetrics",
     "build_sample_dict",

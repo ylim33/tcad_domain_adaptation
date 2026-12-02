@@ -182,11 +182,16 @@ def generate_domain_datasets() -> dict:
             )
 
     # 3. Target Few-Shot Calibration D_{T,l}: 2 wafer WAT test structures x 4 sparse biases = 8 points
+    #    Also build a 16-point pool (2 structures x 8 biases) for sample-efficiency curve {4, 8, 12, 16}
     vgs_few = [0.05, 0.28, 0.54, 0.80]
+    vgs_pool8 = [0.05, 0.16, 0.28, 0.40, 0.54, 0.64, 0.72, 0.80]
     tgt_few_samples: list[TCADFieldSample] = []
+    tgt_pool16_samples: list[TCADFieldSample] = []
     for lg_r, tsi_r in ((22.0, 5.8), (19.0, 4.6)):
         cfg_ref = DeviceConfig(lg_nm=lg_r, tsi_nm=tsi_r, tox_nm=1.65)
-        tgt_few_samples.extend(DualFidelityTCADSolver(cfg_ref, "target_quantum").sweep_vgs(vgs_few, 0.70))
+        solver_ref = DualFidelityTCADSolver(cfg_ref, "target_quantum")
+        tgt_few_samples.extend(solver_ref.sweep_vgs(vgs_few, 0.70))
+        tgt_pool16_samples.extend(solver_ref.sweep_vgs(vgs_pool8, 0.70))
 
     # 4. Held-Out Unseen Scaled Target Test Devices D_{T,test}
     test_sweeps: dict[str, dict[str, list[TCADFieldSample]]] = {}
@@ -201,10 +206,17 @@ def generate_domain_datasets() -> dict:
             "source_dd_ref": DualFidelityTCADSolver(cfg_s_nom, "source_dd").sweep_vgs(vgs_dense, 0.70),
         }
 
+    # Interleave the two structures in pool16 so slicing [:k] covers both devices evenly
+    interleaved_16 = []
+    for i in range(8):
+        interleaved_16.append(tgt_pool16_samples[i])
+        interleaved_16.append(tgt_pool16_samples[i + 8])
+
     return {
         "source_ds": DictDataset([build_sample_dict(s) for s in src_samples]),
         "target_unlabeled_ds": DictDataset([build_sample_dict(s) for s in tgt_unlabeled_samples]),
         "target_fewshot_ds": DictDataset([build_sample_dict(s) for s in tgt_few_samples]),
+        "target_pool16_items": [build_sample_dict(s) for s in interleaved_16],
         "test_sweeps": test_sweeps,
         "raw_source": src_samples,
         "raw_target_unlabeled": tgt_unlabeled_samples,
@@ -288,7 +300,7 @@ def train_method(
     params = list(model.parameters())
     if method == "dann":
         params += list(dann_mod.parameters())
-    elif method == "pr_cdan":
+    elif method in ("pr_cdan", "pr_cdan_no_prior", "pr_cdan_no_wall"):
         params += list(cdan_mod.parameters())
 
     opt = torch.optim.AdamW(params, lr=1.5e-3, weight_decay=1e-4)
@@ -332,7 +344,7 @@ def train_method(
                 loss_da = 0.14 * mmd_mod(f_s, f_u)
             elif method == "dann":
                 loss_da = 0.16 * dann_mod(f_s, f_u, alpha=0.35 * alpha)
-            elif method == "pr_cdan":
+            elif method in ("pr_cdan", "pr_cdan_no_prior", "pr_cdan_no_wall"):
                 pde_s = pde_fn(psi_s, logn_s, b_src["eps_rel"], si_s, b_src["n_net"], b_src["dx"], b_src["dy"])
                 pde_u = pde_fn(psi_u, logn_u, b_unl["eps_rel"], b_unl["si_mask"], b_unl["n_net"], b_unl["dx"], b_unl["dy"])
                 loss_da = 0.18 * cdan_mod(
@@ -347,13 +359,13 @@ def train_method(
                     tsi_src=b_src["tsi_nm"],
                     tsi_tgt=b_unl["tsi_nm"],
                     alpha=0.35 * alpha,
+                    use_prior_weight=(method != "pr_cdan_no_prior"),
                 )
                 # Unsupervised Target Physics Constraints:
-                # (a) Local Quantum Dark-Space Neumann/Dirichlet slope at top/bottom Si/HfO2 walls
-                # (b) Pairwise drain-current monotonicity wrt Vgs for identical geometry in batch
+                # Local Quantum Dark-Space Neumann/Dirichlet slope at top/bottom Si/HfO2 walls
                 si_col = b_unl["si_mask"][0, 0, 0].cpu().numpy()
                 si_idx = np.where(si_col > 0.5)[0]
-                if len(si_idx) >= 4:
+                if len(si_idx) >= 4 and method != "pr_cdan_no_wall":
                     r_bot, r_top = int(si_idx[0]), int(si_idx[-1])
                     bot_excess = F.relu(logn_u[:, :, :, r_bot] - (logn_u[:, :, :, r_bot + 1].detach() - 0.02))
                     top_excess = F.relu(logn_u[:, :, :, r_top] - (logn_u[:, :, :, r_top - 1].detach() - 0.02))
