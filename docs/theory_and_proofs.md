@@ -57,3 +57,17 @@ To eliminate WAT subthreshold sampling bias and suppress physically inconsistent
 $$w(\mathbf{a}) = w_{\text{prior}}(\mathbf{a}) \cdot \Big(1 + e^{-H(\mathbf{g}(\mathbf{a}))}\Big) \cdot \Big(1 + e^{-\gamma \mathcal{R}_{\text{Poisson}}(\hat{\psi}, \hat{n})}\Big),$$
 
 where $w_{\text{prior}}(\mathbf{a}_T) = \sum_{k=1}^K g_k(\mathbf{a}_T) \frac{\hat{p}_S(k)}{\hat{p}_T(k)}$ corrects regime-prior discrepancy, $H(\mathbf{g}) = -\sum_k g_k \ln g_k$ measures regime-boundary ambiguity, and $\mathcal{R}_{\text{Poisson}}$ is the dimensionless 2D finite-volume Gauss's law residual.
+
+---
+
+## 4. Submodular Active Wafer Probing & Weighted Split Conformal UQ
+
+### 4.1 Submodular Facility-Location Active Probing
+Given a strict fab probe budget $|S| \le K$ over an unlabeled candidate wafer pool $\mathcal{D}_{T,u}$, naive epistemic greedy selection clusters probes in a single high-variance corner, while linear D-optimal design places probes exclusively at $\{0, V_{DD}\}$ boundaries and misses the curved threshold rollover knee. We maximize the monotone submodular **Physics-Weighted Facility-Location** objective:
+
+$$\max_{|S| \le K} F(S) = \sum_{j=1}^{|\mathcal{D}_{T,u}|} w_{\text{phys}}(\mathbf{a}_j) \max_{i \in S} \exp\!\left(-\frac{\|\mathbf{z}_j - \mathbf{z}_i\|_2^2}{2\ell^2}\right),$$
+
+which admits a provable $(1 - 1/e)$-optimal greedy approximation (Nemhauser et al., 1978) and places probes at uncertainty-weighted interior medoids spanning both geometry $(L_g, t_{\text{si}})$ and bias regimes.
+
+### 4.2 Covariate-Shift Split Conformal Prediction
+Following Tibshirani et al. (NeurIPS 2019), given an independent calibration set $\{(\mathbf{a}_i, y_i)\}_{i=1}^{n_c}$ with ensemble mean $\hat{\mu}(\mathbf{a}_i)$ and epistemic scale $\hat{\sigma}(\mathbf{a}_i)$, we compute normalized nonconformity scores $s_i = |y_i - \hat{\mu}(\mathbf{a}_i)| / \max(\hat{\sigma}(\mathbf{a}_i), \sigma_0)$ weighted by latent kernel similarity $w(\mathbf{a}_i)$ to the target test manifold, yielding finite-sample valid $1 - \alpha$ prediction intervals $\hat{C}(\mathbf{a}) = [\hat{\mu}(\mathbf{a}) - \hat{q}_{1-\alpha}\hat{\sigma}(\mathbf{a}),\; \hat{\mu}(\mathbf{a}) + \hat{q}_{1-\alpha}\hat{\sigma}(\mathbf{a})]$.

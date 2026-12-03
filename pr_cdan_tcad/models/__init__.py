@@ -1,5 +1,10 @@
 """Neural Operator Backbone and Domain Adaptation Modules (PR-CDAN, DANN, MMD)."""
 
+from .active_conformal_uq import (
+    ActiveSimToRealProber,
+    ConformalMetrics,
+    WeightedSplitConformalUQ,
+)
 from .domain_adaptation import (
     GaussianKernelMMD,
     GradientReversalLayer,
@@ -18,4 +23,7 @@ __all__ = [
     "SoftRegimeProjector",
     "PhysicsPoissonResidual",
     "PhysicsResidualCDAN",
+    "ActiveSimToRealProber",
+    "WeightedSplitConformalUQ",
+    "ConformalMetrics",
 ]

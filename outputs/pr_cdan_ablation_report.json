@@ -137,5 +137,39 @@
       8.71,
       8.03
     ]
+  },
+  "active_learning_and_conformal_uq": {
+    "probe_budgets": [
+      4,
+      6,
+      8,
+      12
+    ],
+    "active_rmse_curves_dec": {
+      "random_wat": [
+        0.577,
+        0.43,
+        0.374,
+        0.193
+      ],
+      "epistemic_greedy": [
+        0.888,
+        0.469,
+        0.499,
+        0.375
+      ],
+      "physics_active_pr_cdan": [
+        0.334,
+        0.382,
+        0.32,
+        0.292
+      ]
+    },
+    "conformal_90pct_metrics": {
+      "nominal_coverage_pct": 90.0,
+      "empirical_coverage_pct": 100.0,
+      "mean_interval_width_dec": 2.009,
+      "q_hat": 4.371
+    }
   }
 }

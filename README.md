@@ -6,7 +6,7 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.x-ee4c2c.svg)](https://pytorch.org/)
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF.svg)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-pytest%203%2F3%20passing-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-pytest%204%2F4%20passing-brightgreen.svg)](tests/)
 
 **AI4TCAD_Domain_Adaptation** addresses a central challenge in sub-5 nm semiconductor modeling: **bridging the Multi-Fidelity and Sim-to-Real gap** between abundant, low-cost **Classical Drift-Diffusion (DD) TCAD** ($\mathcal{D}_S$) and scarce, high-fidelity **Quantum-Confined / Real-Silicon Nanosheet** behavior ($\mathcal{D}_T$).
 
@@ -71,6 +71,12 @@ Evaluated on **held-out unseen scaled Quantum-Silicon GAA Nanosheets** ($L_g = 1
 ### 5. Few-Shot WAT Sample Efficiency & Component-Wise Ablation
 ![Few-Shot Sample Efficiency and Component Ablation](assets/fig5_fewshot_and_component_ablation.png)
 
+### 6. Submodular Active Wafer Probing & Distribution-Free Split Conformal UQ
+- **Submodular Facility-Location Active Probing**: Under ultra-scarce probe budgets ($K=4$ labeled wafer points), `Physics-Active PR-CDAN` reduces unseen nanosheet $\log_{10} I_D$ RMSE from `0.577 dec` (Random WAT) and `0.888 dec` (Uncertainty-Only) down to **`0.334 dec` (-42.1% vs. Random, -62.4% vs. Epistemic Greedy)**.
+- **Covariate-Shift Weighted Split Conformal Prediction**: Provides finite-sample valid $90\%$ confidence bands (`MPIW = 2.01 dec` across a 10-decade current span, `PICP = 100% ≥ 90%`).
+
+![Active Wafer Probing and Split Conformal UQ](assets/fig6_active_learning_and_conformal_uq.png)
+
 ---
 
 ## Commercial TCAD Sim-to-Real Decks (`tcad_decks/`)
@@ -83,8 +89,8 @@ Evaluated on **held-out unseen scaled Quantum-Silicon GAA Nanosheets** ($L_g = 1
 ## Quickstart
 
 ```bash
-git clone https://github.com/ylim33/AI4TCAD_Domain_Adaptation.git
-cd AI4TCAD_Domain_Adaptation
+git clone https://github.com/ylim33/tcad_domain_adaptation.git
+cd tcad_domain_adaptation
 pip install -r requirements.txt
 
 # Run unit tests (Quantum MLDA physics, GRL sign check, MMD/DANN/PR-CDAN)
